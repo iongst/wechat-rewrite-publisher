@@ -1,0 +1,20 @@
+# Dev override: mounts source code and uses hot-reload
+version: '3.9'
+
+services:
+  backend:
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+    volumes:
+      - ./backend:/app
+
+  worker:
+    command: celery -A app.tasks.celery_app worker --loglevel=debug --concurrency=1
+
+  frontend:
+    image: node:20-alpine
+    working_dir: /app
+    command: sh -c "npm install && npm run dev -- --host"
+    volumes:
+      - ./frontend:/app
+    ports:
+      - "5173:5173"
